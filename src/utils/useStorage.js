@@ -23,7 +23,11 @@ export default function useStorage(key, initialValue) {
         if (cancelled) return;
 
         if (saved !== null) {
-          setValue(JSON.parse(saved));
+          try {
+            setValue(JSON.parse(saved));
+          } catch {
+            console.warn(`Saved "${key}" is corrupted, using defaults.`);
+          }
         }
         canSave.current = true; // read worked (even if nothing was saved yet)
       } catch (error) {
@@ -43,9 +47,9 @@ export default function useStorage(key, initialValue) {
   useEffect(() => {
     if (!loaded || !canSave.current) return;
 
-    AsyncStorage.setItem(key, JSON.stringify(value))
-      .then(() => console.log(`[storage] saved "${key}"`))
-      .catch((error) => console.warn(`Could not save "${key}":`, error));
+    AsyncStorage.setItem(key, JSON.stringify(value)).catch((error) =>
+      console.warn(`Could not save "${key}":`, error)
+    );
   }, [key, value, loaded]);
 
   return [value, setValue, loaded];

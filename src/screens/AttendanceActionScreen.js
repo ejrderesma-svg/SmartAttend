@@ -14,6 +14,10 @@ export default function AttendanceActionScreen() {
   async function mark(status) {
     const student = students.find(s => s.id.toLowerCase() === studentId.trim().toLowerCase());
     if (!student) return Alert.alert('Student not found', 'Check the student ID and try again.');
+
+    const alreadyMarked = attendance.some(a => a.studentId === student.id && a.date === todayString());
+    if (alreadyMarked) return Alert.alert('Already marked', `${student.name} already has attendance today.`);
+
     const record = { id: 'ATT-' + Date.now(), studentId: student.id, studentName: student.name, date: todayString(), time: currentTime(), status };
     const updated = [record, ...attendance];
     setAttendance(updated);

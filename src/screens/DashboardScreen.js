@@ -1,52 +1,70 @@
-import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
-import styles from '../appStyles';
-import { students, fees, initialAttendance, initialPayments } from '../data/mockData';
+import React from "react";
+import { Text, TouchableOpacity, View, ScrollView } from "react-native";
+import { dashboardStyles as styles } from "../appStyles";
 
-const menu = [
-  ['Attendance', 'Record student attendance'],
-  ['QR Scanner', 'Scan a student QR code'],
-  ['Student QR', 'Show a sample student QR'],
-  ['Attendance Records', 'View attendance history'],
-  ['Fees', 'View activity and event fees'],
-  ['Payments', 'Record a fee payment'],
-  ['Payment Records', 'View payment history'],
-  ['Records', 'View student records'],
-];
+export default function DashboardScreen({
+  students = [],
+  fees = [],
+  attendance = [],
+  payments = [],
+  go = () => {},
+}) {
+  const safeStudents = Array.isArray(students) ? students : [];
+  const safeFees = Array.isArray(fees) ? fees : [];
+  const safeAttendance = Array.isArray(attendance) ? attendance : [];
+  const safePayments = Array.isArray(payments) ? payments : [];
 
-export default function DashboardScreen({ navigation, user, onLogout }) {
+  const unpaidTotal = safeFees.reduce((sum, fee) => {
+    const paidCount = (fee.paidBy || []).length;
+    const unpaidCount = Math.max(safeStudents.length - paidCount, 0);
+    return sum + Number(fee.amount || 0) * unpaidCount;
+  }, 0);
+
   return (
-    <ScrollView style={styles.screen}>
-      <Text style={styles.heading}>Welcome, {user.username}!</Text>
-      <Text style={styles.subtitle}>Here is your school system overview.</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
-        {[
-          ['Students', students.length],
-          ['Today Attendance', initialAttendance.length],
-          ['Fees', fees.length],
-          ['Payments', initialPayments.length],
-        ].map(([label, value]) => (
-          <View key={label} style={[styles.card, { width: '48%' }]}>
-            <Text style={{ color: '#64748B' }}>{label}</Text>
-            <Text style={{ color: '#243B67', fontSize: 27, fontWeight: 'bold', marginTop: 5 }}>{value}</Text>
-          </View>
-        ))}
-      </View>
-      <Text style={[styles.heading, { fontSize: 19, marginTop: 8 }]}>System Menu</Text>
-      {menu.map(([name, description]) => (
-        <TouchableOpacity key={name} style={styles.card} onPress={() => navigation.navigate(name)}>
-          <View style={styles.row}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.cardTitle}>{name}</Text>
-              <Text style={styles.text}>{description}</Text>
-            </View>
-            <Text style={{ color: '#315A9B', fontSize: 22 }}>›</Text>
-          </View>
-        </TouchableOpacity>
-      ))}
-      <TouchableOpacity style={[styles.button, { backgroundColor: '#B42318', marginTop: 10 }]} onPress={() => Alert.alert('Log out', 'Are you sure you want to log out?', [{ text: 'Cancel' }, { text: 'Log out', onPress: onLogout }])}>
-        <Text style={styles.buttonText}>LOG OUT</Text>
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.title}>SmartAttend Dashboard</Text>
+      <Text style={styles.subtitle}>Welcome! Here is today's overview.</Text>
+      <Text style={styles.subtitle}>{new Date().toDateString()}</Text>
+
+      <TouchableOpacity
+        style={styles.studentCard}
+        onPress={() => go("Students & QR")}
+        activeOpacity={0.8}
+      >
+        <Text style={styles.cardLabel}>REGISTERED STUDENTS</Text>
+        <Text style={styles.studentName}>{safeStudents.length}</Text>
+        <Text style={styles.detail}>Tap to manage students and QR codes</Text>
       </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.summaryCard}
+        onPress={() => go("Fees")}
+        activeOpacity={0.8}
+      >
+        <Text style={styles.cardLabel}>TOTAL UNPAID FEES</Text>
+        <Text style={styles.amount}>₱{unpaidTotal.toFixed(2)}</Text>
+        <Text style={styles.detail}>{safeFees.length} fee(s) configured</Text>
+      </TouchableOpacity>
+
+      <View style={styles.statsRow}>
+        <TouchableOpacity
+          style={styles.statCard}
+          onPress={() => go("Attendance Records")}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.statNumber}>{safeAttendance.length}</Text>
+          <Text style={styles.statLabel}>Attendance Records</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.statCard}
+          onPress={() => go("Payment Records")}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.statNumber}>{safePayments.length}</Text>
+          <Text style={styles.statLabel}>Payment Records</Text>
+        </TouchableOpacity>
+      </View>
     </ScrollView>
   );
 }

@@ -15,6 +15,11 @@ export default function LoginScreen({ onLogin }) {
     }
   }
 
+  if (!username.trim() || !password.trim()) {
+  Alert.alert("Missing info", "Enter your username and password.");
+  return;
+}
+
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#243B67' }}>
       <View style={{ backgroundColor: '#FFFFFF', borderRadius: 20, padding: 24 }}>

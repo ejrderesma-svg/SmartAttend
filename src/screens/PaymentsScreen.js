@@ -12,9 +12,13 @@ export default function PaymentsScreen() {
   useEffect(() => { loadList(PAYMENTS_KEY, initialPayments).then(setPayments); }, []);
 
   async function recordPayment() {
-    const student = students.find(s => s.id === studentId.trim());
-    const fee = fees.find(f => f.id === feeId);
+    const student = students.find(s => s.id === studentId.trim().toUpperCase());
+    const fee = fees.find(f => f.id === feeId.trim().toUpperCase());
     if (!student || !fee) return Alert.alert('Invalid details', 'Please enter a valid student ID and fee ID.');
+
+    const alreadyPaid = payments.some(p => p.studentId === student.id && p.feeName === fee.name);
+    if (alreadyPaid) return Alert.alert('Already paid', `${student.name} already paid "${fee.name}".`);
+
     const payment = { id: 'PAY-' + Date.now(), studentId: student.id, studentName: student.name, feeName: fee.name, amount: fee.amount, date: todayString(), status: 'Paid' };
     const updated = [payment, ...payments];
     setPayments(updated);

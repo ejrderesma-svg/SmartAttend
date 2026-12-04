@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "SmartAttend",
+    "slug": "smartattend",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.example.smartattend",
+      "permissions": ["CAMERA"]
+    },
+    "plugins": [
+      ["expo-camera", {
+        "cameraPermission": "Allow SmartAttend to scan attendance QR codes."
+      }]
+    ]
+  }
+}
